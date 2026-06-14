@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>UK Trip · June 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f5f0eb;--white:#fff;--ink:#1c1a18;--muted:#8a8078;--line:#e2dbd4;
+  --radius:14px;
+}
+html{font-size:16px;}
+body{background:var(--bg);font-family:'Lato',sans-serif;font-weight:300;color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%;}
+
+/* ── HEADER ── */
+.hdr{background:var(--ink);color:#fff;padding:28px 20px 22px;text-align:center;}
+.hdr-eye{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px;}
+.hdr h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:400;line-height:1.1;margin-bottom:6px;}
+.hdr h1 em{font-style:italic;color:#c4a882;}
+.hdr-sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-top:6px;}
+.travellers{display:flex;justify-content:center;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.traveller{display:flex;align-items:center;gap:8px;}
+.t-avatar{width:38px;height:38px;border-radius:50%;background:rgba(196,168,130,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid rgba(255,255,255,0.12);}
+.t-name{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.65);}
+
+/* ── MAP ── */
+.map-wrap{padding:20px 16px 0;}
+.map-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;text-align:center;margin-bottom:4px;}
+.map-sub{font-size:11px;color:var(--muted);text-align:center;margin-bottom:12px;letter-spacing:0.3px;}
+.map-box{background:var(--white);border-radius:var(--radius);overflow:hidden;position:relative;box-shadow:0 2px 12px rgba(0,0,0,0.09);}
+#mapCanvas{width:100%;display:block;touch-action:none;}
+.map-ctrl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;}
+.map-btn{width:36px;height:36px;background:white;border:none;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.15);font-size:20px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.map-btn:active{background:#eee;}
+.map-key{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,0.95);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.9;box-shadow:0 1px 6px rgba(0,0,0,0.1);}
+.mk-ttl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;font-weight:700;}
+.mk-row{display:flex;align-items:center;gap:6px;}
+.mk-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.map-tt{position:absolute;background:var(--ink);color:#fff;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .15s;z-index:20;max-width:200px;text-align:center;line-height:1.4;transform:translate(-50%,-115%);}
+.map-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px;}
+
+/* ── DAY LIST ── */
+.days-wrap{padding:20px 16px 0;}
+.days-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;text-align:center;margin-bottom:4px;}
+.days-sub{font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:0.3px;}
+
+.day-row{display:flex;align-items:stretch;gap:12px;margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.day-row:active .day-card{opacity:0.85;}
+
+/* left date column */
+.day-date{width:52px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;}
+.day-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;line-height:1;color:var(--ink);}
+.day-wd{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.day-mon{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+/* colour strip */
+.day-strip{width:4px;border-radius:4px;flex-shrink:0;align-self:stretch;}
+
+/* card */
+.day-card{flex:1;background:var(--white);border-radius:12px;padding:13px 14px;box-shadow:0 1px 6px rgba(0,0,0,0.07);display:flex;flex-direction:column;justify-content:center;min-height:64px;}
+.day-badge{display:inline-block;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:5px;align-self:flex-start;}
+.day-card-title{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3;}
+.day-card-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.day-arrow{align-self:center;font-size:16px;color:var(--muted);flex-shrink:0;margin-right:2px;}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(28,26,24,0.55);z-index:500;opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:flex-end;justify-content:center;}
+.overlay.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1.2,.6,1);}
+.overlay.open .sheet{transform:translateY(0);}
+
+/* drag handle */
+.sheet-handle{width:36px;height:4px;background:var(--line);border-radius:2px;margin:12px auto 0;}
+
+.sheet-hdr{padding:14px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;background:var(--white);z-index:5;}
+.sheet-hdr-info{flex:1;padding-right:10px;}
+.sheet-date{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.sheet-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;line-height:1.2;}
+.sheet-badge{display:inline-block;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:5px;}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--bg);border:none;font-size:16px;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+.close-btn:active{background:var(--line);}
+
+.sheet-body{padding:16px 18px 48px;}
+
+.transport-box{background:var(--bg);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:13px;color:#5a5048;line-height:1.6;}
+.transport-box .tb-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:700;}
+
+.act-list{display:flex;flex-direction:column;}
+.act-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start;}
+.act-item:last-child{border-bottom:none;}
+.act-ico{font-size:18px;flex-shrink:0;width:26px;text-align:center;margin-top:1px;}
+.act-info{flex:1;}
+.act-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px;line-height:1.3;}
+.act-time{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.act-note{font-size:13px;color:#6a6258;line-height:1.6;}
+
+.tip-box{background:#fdf8f2;border-left:3px solid #c4a882;border-radius:6px;padding:13px 14px;margin-top:14px;font-size:13px;line-height:1.65;color:#5a5048;}
+.tip-box b{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#c4a882;margin-bottom:5px;font-weight:700;}
+.warn-box{background:#fff8e5;border-left:3px solid #d4a020;border-radius:6px;padding:13px 14px;margin-top:10px;font-size:13px;line-height:1.65;color:#5a4510;}
+.warn-box b{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#d4a020;margin-bottom:5px;font-weight:700;}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:24px 20px 48px;}
+.footer p{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <p class="hdr-eye">Family Travel Guide</p>
+  <h1>United <em>Kingdom</em></h1>
+  <div class="travellers">
+    <div class="traveller"><div class="t-avatar">👩‍🦳</div><span class="t-name">Mama</span></div>
+    <div class="traveller"><div class="t-avatar">👩</div><span class="t-name">Filzah</span></div>
+    <div class="traveller"><div class="t-avatar">👧</div><span class="t-name">Daania</span></div>
+  </div>
+  <p class="hdr-sub">16 – 26 June 2026 &nbsp;·&nbsp; 11 Days &nbsp;·&nbsp; 3 Travellers</p>
+</div>
+
+<!-- MAP -->
+<div class="map-wrap">
+  <p class="map-title">London Locations</p>
+  <p class="map-sub">Tap a pin to see the place · Drag to pan · + − to zoom</p>
+  <div class="map-box" id="mapBox">
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-ctrl">
+      <button class="map-btn" id="zIn">+</button>
+      <button class="map-btn" id="zOut">−</button>
+    </div>
+    <div class="map-key">
+      <div class="mk-ttl">Map Key</div>
+      <div class="mk-row"><div class="mk-dot" style="background:#b84a6a"></div>Hotel</div>
+      <div class="mk-row"><div class="mk-dot" style="background:#e05c2a"></div>Fri 19 Jun</div>
+      <div class="mk-row"><div class="mk-dot" style="background:#1a7a6a"></div>Tue 23 Jun</div>
+      <div class="mk-row"><div class="mk-dot" style="background:#3a4a9a"></div>Thu 25 Jun</div>
+    </div>
+    <div class="map-tt" id="mapTT"></div>
+  </div>
+  <p class="map-note">📍 London stops only — Bath, Bristol, Cotswolds & Seven Sisters not on this map</p>
+</div>
+
+<!-- DAY LIST -->
+<div class="days-wrap">
+  <p class="days-title">Your Itinerary</p>
+  <p class="days-sub">Tap any day to open the full plan</p>
+  <div id="dayList"></div>
+</div>
+
+<div class="footer">
+  <p>"Safe travels, Mama, Filzah &amp; Daania."</p>
+</div>
+
+<!-- BOTTOM SHEET MODAL -->
+<div class="overlay" id="overlay" onclick="handleBg(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr">
+      <div class="sheet-hdr-info">
+        <div class="sheet-date" id="sDate"></div>
+        <div class="sheet-title" id="sTitle"></div>
+        <span class="sheet-badge" id="sBadge"></span>
+      </div>
+      <button class="close-btn" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="sheet-body" id="sBody"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  MAP — pure canvas, no dependencies
+// ═══════════════════════════════════════════
+const BOUNDS={minLng:-0.235,maxLng:0.025,minLat:51.462,maxLat:51.562};
+const PINS=[
+  {lat:51.5142,lng:-0.1879,color:'#b84a6a',label:'🏨 Grand Plaza Hotel\n(Home Base · Bayswater)'},
+  // Fri 19
+  {lat:51.5014,lng:-0.1419,color:'#e05c2a',label:'Fri 19 · 👑 Buckingham Palace\n& Victoria Memorial'},
+  {lat:51.5055,lng:-0.0910,color:'#e05c2a',label:'Fri 19 · 🥗 Borough Market'},
+  {lat:51.5063,lng:-0.0996,color:'#e05c2a',label:'Fri 19 · 🌉 Southbank / Tate Modern'},
+  {lat:51.5099,lng:-0.0882,color:'#e05c2a',label:'Fri 19 · 🌿 Garden at 120'},
+  {lat:51.4825,lng:-0.0099,color:'#e05c2a',label:'Fri 19 · ⚓ Greenwich'},
+  {lat:51.5220,lng:-0.0720,color:'#e05c2a',label:'Fri 19 · 🎨 Brick Lane / Shoreditch'},
+  // Tue 23
+  {lat:51.5228,lng:-0.1837,color:'#1a7a6a',label:'Tue 23 · 🛶 Little Venice'},
+  {lat:51.5170,lng:-0.2042,color:'#1a7a6a',label:'Tue 23 · 🛍️ Portobello Road'},
+  {lat:51.5137,lng:-0.1971,color:'#1a7a6a',label:'Tue 23 · 🌸 Notting Hill'},
+  {lat:51.5388,lng:-0.1591,color:'#1a7a6a',label:'Tue 23 · 🌄 Primrose Hill'},
+  // Thu 25
+  {lat:51.5152,lng:-0.1421,color:'#3a4a9a',label:'Thu 25 · 🛍️ Oxford Street'},
+  {lat:51.5131,lng:-0.1393,color:'#3a4a9a',label:'Thu 25 · 🎪 Carnaby Street'},
+  {lat:51.5137,lng:-0.1339,color:'#3a4a9a',label:'Thu 25 · 🎭 Soho'},
+  {lat:51.5116,lng:-0.1308,color:'#3a4a9a',label:'Thu 25 · 🏮 Chinatown'},
+  {lat:51.5127,lng:-0.1258,color:'#3a4a9a',label:"Thu 25 · 🌿 Neal's Yard"},
+  {lat:51.5117,lng:-0.1226,color:'#3a4a9a',label:'Thu 25 · 🎭 Covent Garden'},
+  {lat:51.5080,lng:-0.1281,color:'#3a4a9a',label:'Thu 25 · 🏛️ Trafalgar Square'},
+];
+const ROADS=[
+  {c:'#b8d8ea',w:6,pts:[[-0.220,51.470],[-0.170,51.472],[-0.130,51.477],[-0.090,51.482],[-0.050,51.488],[0.000,51.494],[0.015,51.497]]},
+  {c:'#c8e6c0',w:0,fill:true,pts:[[-0.195,51.508],[-0.155,51.508],[-0.155,51.516],[-0.195,51.516]]},
+  {c:'#c8e6c0',w:0,fill:true,pts:[[-0.163,51.522],[-0.143,51.522],[-0.143,51.534],[-0.163,51.534]]},
+  {c:'#ddd8d0',w:2.5,pts:[[-0.210,51.514],[-0.100,51.514],[0.010,51.514]]},
+  {c:'#ddd8d0',w:2,pts:[[-0.180,51.492],[-0.140,51.501],[-0.095,51.508],[-0.060,51.512]]},
+  {c:'#ddd8d0',w:1.5,pts:[[-0.180,51.530],[-0.160,51.524],[-0.145,51.516],[-0.128,51.513]]},
+  {c:'#ddd8d0',w:1.5,pts:[[-0.128,51.513],[-0.108,51.511],[-0.088,51.509],[-0.068,51.507]]},
+  {c:'#ddd8d0',w:1.5,pts:[[-0.142,51.502],[-0.126,51.497],[-0.110,51.492],[-0.095,51.488]]},
+  {c:'#ddd8d0',w:1.5,pts:[[-0.095,51.510],[-0.088,51.505],[-0.080,51.497],[-0.075,51.490]]},
+];
+const LABELS=[
+  {lng:-0.178,lat:51.514,t:'BAYSWATER',s:8,c:'#b0a898'},
+  {lng:-0.165,lat:51.504,t:'KENSINGTON',s:7.5,c:'#b0a898'},
+  {lng:-0.140,lat:51.509,t:'MAYFAIR',s:7.5,c:'#b0a898'},
+  {lng:-0.118,lat:51.517,t:'MARYLEBONE',s:7.5,c:'#b0a898'},
+  {lng:-0.112,lat:51.510,t:'SOHO',s:7.5,c:'#b0a898'},
+  {lng:-0.092,lat:51.504,t:'CITY',s:7.5,c:'#b0a898'},
+  {lng:-0.100,lat:51.496,t:'SOUTHWARK',s:7.5,c:'#b0a898'},
+  {lng:-0.002,lat:51.487,t:'GREENWICH',s:7.5,c:'#b0a898'},
+  {lng:-0.072,lat:51.526,t:'SHOREDITCH',s:7.5,c:'#b0a898'},
+  {lng:-0.154,lat:51.528,t:"REGENT'S PARK",s:7,c:'#b0a898'},
+  {lng:-0.196,lat:51.521,t:'LITTLE VENICE',s:7,c:'#b0a898'},
+  {lng:-0.195,lat:51.513,t:'NOTTING HILL',s:7,c:'#b0a898'},
+  {lng:-0.158,lat:51.541,t:'PRIMROSE HILL',s:7,c:'#b0a898'},
+  {lng:-0.097,lat:51.481,t:'THAMES',s:8,c:'#8bbdd4'},
+];
+
+const canvas=document.getElementById('mapCanvas');
+const ctx=canvas.getContext('2d');
+const mapBox=document.getElementById('mapBox');
+const mapTT=document.getElementById('mapTT');
+let zoom=1,panX=0,panY=0,dragging=false,lx=0,ly=0;
+
+function resize(){
+  const w=mapBox.clientWidth;
+  const h=Math.round(w*0.65);
+  canvas.width=w*devicePixelRatio;
+  canvas.height=h*devicePixelRatio;
+  canvas.style.width=w+'px';
+  canvas.style.height=h+'px';
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  draw();
+}
+function toXY(lng,lat){
+  const W=canvas.width/devicePixelRatio,H=canvas.height/devicePixelRatio;
+  const bw=BOUNDS.maxLng-BOUNDS.minLng,bh=BOUNDS.maxLat-BOUNDS.minLat;
+  const cx=(lng-BOUNDS.minLng)/bw,cy=1-(lat-BOUNDS.minLat)/bh;
+  return{x:W/2+(cx*W-W/2)*zoom+panX,y:H/2+(cy*H-H/2)*zoom+panY};
+}
+function draw(){
+  const W=canvas.width/devicePixelRatio,H=canvas.height/devicePixelRatio;
+  ctx.fillStyle='#f0ece5';ctx.fillRect(0,0,W,H);
+  ROADS.forEach(r=>{
+    ctx.beginPath();
+    r.pts.forEach((p,i)=>{const{x,y}=toXY(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    if(r.fill){ctx.fillStyle=r.c;ctx.fill();}
+    else{ctx.strokeStyle=r.c;ctx.lineWidth=r.w*Math.min(zoom,2);ctx.stroke();}
+  });
+  LABELS.forEach(l=>{
+    const{x,y}=toXY(l.lng,l.lat);
+    ctx.font=`${Math.max(6,l.s*Math.min(zoom,2))}px Lato,sans-serif`;
+    ctx.fillStyle=l.c;ctx.textAlign='center';ctx.fillText(l.t,x,y);
+  });
+  PINS.forEach(p=>{
+    const{x,y}=toXY(p.lng,p.lat);
+    const r=Math.max(7,10*Math.min(zoom,2.5));
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,0.22)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+    ctx.beginPath();
+    ctx.arc(x,y-r,r,Math.PI,0);
+    ctx.bezierCurveTo(x+r,y-r+r*0.55,x+r*0.28,y,x,y+r*0.45);
+    ctx.bezierCurveTo(x-r*0.28,y,x-r,y-r+r*0.55,x-r,y-r);
+    ctx.fillStyle=p.color;ctx.fill();
+    ctx.restore();
+    ctx.beginPath();ctx.arc(x,y-r,r*0.36,0,Math.PI*2);
+    ctx.fillStyle='#fff';ctx.fill();
+  });
+}
+function pinAt(mx,my){
+  const hr=Math.max(16,20*Math.min(zoom,2.5));
+  for(const p of PINS){
+    const{x,y}=toXY(p.lng,p.lat);
+    const r=Math.max(7,10*Math.min(zoom,2.5));
+    const dx=mx-x,dy=my-(y-r);
+    if(dx*dx+dy*dy<hr*hr)return p;
+  }return null;
+}
+function showTT(pin,cx,cy){
+  const bRect=mapBox.getBoundingClientRect();
+  const cRect=canvas.getBoundingClientRect();
+  const r=Math.max(7,10*Math.min(zoom,2.5));
+  mapTT.textContent=pin.label;
+  mapTT.style.left=(cRect.left-bRect.left+cx)+'px';
+  mapTT.style.top=(cRect.top-bRect.top+cy-r*2-6)+'px';
+  mapTT.style.opacity='1';
+}
+function hideTT(){mapTT.style.opacity='0';}
+
+// Mouse
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(dragging){panX+=mx-lx;panY+=my-ly;lx=mx;ly=my;draw();return;}
+  const p=pinAt(mx,my);if(p){canvas.style.cursor='pointer';showTT(p,mx,my);}
+  else{canvas.style.cursor='default';hideTT();}
+});
+canvas.addEventListener('mousedown',e=>{const r=canvas.getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;dragging=true;hideTT();});
+canvas.addEventListener('mouseup',()=>dragging=false);
+canvas.addEventListener('mouseleave',()=>{dragging=false;hideTT();});
+canvas.addEventListener('click',e=>{
+  const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const p=pinAt(mx,my);if(p)showTT(p,mx,my);
+});
+// Touch
+let touchPinMoved=false;
+canvas.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  const t=e.touches[0],r=canvas.getBoundingClientRect();
+  lx=t.clientX-r.left;ly=t.clientY-r.top;dragging=true;touchPinMoved=false;hideTT();
+},{passive:false});
+canvas.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  const t=e.touches[0],r=canvas.getBoundingClientRect();
+  const mx=t.clientX-r.left,my=t.clientY-r.top;
+  const dx=mx-lx,dy=my-ly;
+  if(Math.abs(dx)+Math.abs(dy)>4)touchPinMoved=true;
+  panX+=mx-lx;panY+=my-ly;lx=mx;ly=my;draw();
+},{passive:false});
+canvas.addEventListener('touchend',e=>{
+  dragging=false;
+  if(!touchPinMoved){
+    const t=e.changedTouches[0],r=canvas.getBoundingClientRect();
+    const mx=t.clientX-r.left,my=t.clientY-r.top;
+    const p=pinAt(mx,my);if(p)showTT(p,mx,my);else hideTT();
+  }
+});
+document.getElementById('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.4,5);draw();});
+document.getElementById('zOut').addEventListener('click',()=>{zoom=Math.max(zoom/1.4,0.6);if(zoom<=0.7){panX=0;panY=0;}draw();});
+window.addEventListener('resize',resize);
+resize();
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+const C={
+  flight:    {bg:'#888078',lt:'#f0ede8',lbl:'Flight Night ✈'},
+  arrival:   {bg:'#888078',lt:'#f0ede8',lbl:'London · Arrival'},
+  oxford:    {bg:'#7b5ea7',lt:'#f0ebf8',lbl:'Oxford & Bicester Village'},
+  london19:  {bg:'#e05c2a',lt:'#fdf0ea',lbl:'London · Fri 19 Jun'},
+  bath:      {bg:'#5a8a5a',lt:'#eaf3ea',lbl:'Bristol → Bath'},
+  wedding:   {bg:'#b84a6a',lt:'#fce8ef',lbl:'Bristol · Wedding 💐'},
+  cotswolds: {bg:'#8a6a2e',lt:'#faf3e5',lbl:'Cotswolds · Car Trip'},
+  london23:  {bg:'#1a7a6a',lt:'#e5f5f2',lbl:'London · Tue 23 Jun'},
+  sisters:   {bg:'#2e7a8a',lt:'#e5f5f8',lbl:'Seven Sisters Cliffs'},
+  london25:  {bg:'#3a4a9a',lt:'#eaecf8',lbl:'London · Thu 25 Jun'},
+  departure: {bg:'#888078',lt:'#f0ede8',lbl:'Departure Day ✈'},
+};
+const DAYS={
+  '16':{type:'flight',title:'Flight Night — KUL → LHR',sub:'Departs KUL 23:30',
+    transport:'✈ Malaysia Airlines · KUL 23:30 overnight to London Heathrow',
+    acts:[{icon:'🌙',name:'Depart Kuala Lumpur',time:'23:30',note:'Check in early. Overnight flight to London. Pack eye mask, neck pillow & compression socks!'}],
+    tip:'You land at 05:55 the next morning. Sleep as much as you can on the flight.'
+  },
+  '17':{type:'arrival',title:'Arrival — London',sub:'Land 05:55 · Bayswater hotel',
+    transport:'🚗 Uber OR Elizabeth Line → Paddington + Uber · 🏨 Grand Plaza Hotel, Bayswater',
+    acts:[
+      {icon:'🛬',name:'Land at Heathrow',time:'05:55',note:'Immigration & bags — allow 60–90 min. You flew all night, go easy!'},
+      {icon:'🚗',name:'Uber OR Elizabeth Line to Bayswater',time:'08:30',note:'Elizabeth Line: Heathrow → Paddington (20 min, ~£11) then short Uber. Or direct Uber (~45 min, £40–55).'},
+      {icon:'🧳',name:'Leave luggage at Grand Plaza Hotel',time:'10:00',note:'Check-in is 3pm — leave bags with concierge and head out.'},
+      {icon:'🥞',name:'Brunch at Taza Restaurant',time:'~10:30',note:'Halal food nearby in Bayswater. Proper meal after the long flight.'},
+      {icon:'🌳',name:'Walk to Kensington Gardens',time:'~12:00',note:'Beautiful royal park 10 min from hotel. Round Pond, Kensington Palace exterior. Easy, relaxing.'},
+      {icon:'🏨',name:'Check in — Grand Plaza Hotel',time:'15:00',note:'Freshen up, rest if needed.'},
+      {icon:'🍽️',name:'Rest & Dinner',time:'Evening',note:'Eat near the hotel — keep it easy tonight.'},
+      {icon:'🚢',name:'Night Uber Boat',time:'20:00',note:'Thames Clipper river bus. London beautifully lit at night from the water. Low effort, high magic.'},
+    ],
+    tip:'Stay awake until 9–10pm UK time no matter how tired. The Uber Boat keeps you moving without exhausting yourselves.'
+  },
+  '18':{type:'oxford',title:'Oxford & Bicester Village',sub:'Morning Oxford · Afternoon shopping',
+    transport:'🚂 Bayswater → Paddington → Marylebone · Chiltern Railways: Marylebone ↔ Oxford/Bicester Village',
+    acts:[
+      {icon:'🚶',name:'Walk/Tube to Marylebone Station',time:'08:00',note:'~20 min from Bayswater by Tube or 30 min walk.'},
+      {icon:'🚂',name:'Train: Marylebone → Oxford',time:'~08:30',note:'Chiltern Railways. Buy a return ticket with "break of journey" so you can stop at Bicester on the way back — saves buying two tickets.'},
+      {icon:'🏛️',name:'University of Oxford',time:'10:00 – 14:00',note:'High Street, Broad Street, Radcliffe Square, Bridge of Sighs (Hertford College). Walk the cobbled college lanes — free and beautiful.'},
+      {icon:'🚂',name:'Train: Oxford → Bicester Village',time:'14:00',note:'~15 min. Use the "break of journey" on your return ticket.'},
+      {icon:'🛍️',name:'Bicester Village',time:'14:30 – 19:30',note:'300+ luxury outlets — Burberry, Coach, Mulberry, Le Creuset. Lunch & Solat Zohor/Asar near the Visitor Centre.'},
+      {icon:'🚂',name:'Return to Bayswater',time:'20:00',note:'Marylebone → Paddington → Bayswater. Dinner near hotel.'},
+    ],
+    tip:'"Break of Journey" tip: buy one return Marylebone→Oxford and tell the ticket office you\'ll stop at Bicester Village on the return — no extra charge!'
+  },
+  '19':{type:'london19',title:'London — Palaces, Markets & Greenwich',sub:'Buckingham Palace · Borough Market · Greenwich · Brick Lane',
+    transport:'🚇 Circle/District: Bayswater→Victoria · Thames Clipper: London Bridge→Greenwich · DLR: Cutty Sark→Shadwell',
+    acts:[
+      {icon:'👑',name:'Victoria Memorial & Changing of the Guard',time:'10:00 – 12:00',note:'Circle/District Line to Victoria, exit Buckingham Palace side. Guards change at 11am — arrive by 10:30 for a good spot. ~45 min ceremony.'},
+      {icon:'🥗',name:'Borough Market',time:'12:30 – 14:00',note:'Tube to London Bridge. Borough Market right outside — incredible food stalls. ✅ Open Fridays 10am–6pm. Have lunch here.'},
+      {icon:'🌉',name:'Southbank Walk',time:'14:00 – 15:30',note:'Walk west along the Thames — Tate Modern (free), Millennium Bridge, Shakespeare\'s Globe. One of London\'s best free walks.'},
+      {icon:'🌿',name:'Garden at 120',time:'15:45 – 16:30',note:'Free rooftop garden near Monument tube. 360° views of the Gherkin, Shard & Walkie Talkie. No booking needed. ✅ Open until 9pm weekdays.'},
+      {icon:'🚢',name:'Thames Clipper to Greenwich',time:'17:00',note:'River bus from London Bridge Pier — your river cruise! ~35 min scenic journey. ~£9 with Oyster. Stunning views.'},
+      {icon:'⚓',name:'Greenwich Market & Cutty Sark',time:'17:45 – 19:00',note:'✅ Greenwich Market open daily. Craft & food stalls. Cutty Sark historic ship is right outside.'},
+      {icon:'🔭',name:'Royal Observatory & Prime Meridian',time:'19:00 – 19:45',note:'Free walk up Greenwich Park. Panoramic views of Canary Wharf. Stand on 0° longitude!'},
+      {icon:'🚇',name:'DLR to Brick Lane',time:'20:00',note:'DLR from Cutty Sark → Shadwell (~20 min), short walk to Brick Lane.'},
+      {icon:'🎨',name:'Brick Lane — Dinner & Street Art',time:'20:30',note:'Famous curry houses, iconic 24-hr Beigel Bake (salt beef bagels ~£2), amazing street art. Great dinner spot, very lively.'},
+    ],
+    tip:'Check changing-guard.com first — Changing of the Guard does NOT happen every day. If cancelled, head straight to Borough Market.',
+    warn:'Markets: Borough ✅ open Fri. Greenwich ✅ open daily. Brick Lane big outdoor market is Sundays only — but restaurants, Beigel Bake & indoor Vintage Market are all open on Fridays.'
+  },
+  '20':{type:'bath',title:'Coach to Bristol → Bath',sub:'Victoria Coach Station · Bath Abbey · Royal Crescent',
+    transport:'🚌 Victoria Coach Station → Bristol (National Express, ~3 hrs) · 🚂 Bristol Temple Meads → Bath Spa (15 min)',
+    acts:[
+      {icon:'🧳',name:'Check out — Grand Plaza Hotel',time:'~09:30',note:'Head to Victoria Coach Station (near Victoria tube).'},
+      {icon:'🚌',name:'Coach: Victoria → Bristol',time:'10:00 depart',note:'National Express. ~3 hrs. Buy return ticket for 22 June at 7pm when booking.'},
+      {icon:'🍽️',name:'Arrive Bristol — Leave luggage & Lunch',time:'13:00',note:'Leave bags at hotel or left-luggage. Lunch in Bristol.'},
+      {icon:'🕌',name:'Solat Zuhur/Asar',time:'15:00',note:'Find a quiet space before departing for Bath.'},
+      {icon:'🚂',name:'Train: Bristol Temple Meads → Bath Spa',time:'16:00',note:'15 min — very frequent, buy on the day.'},
+      {icon:'⛪',name:'Bath Abbey',time:'16:30 – 17:30',note:'Stunning Gothic abbey. Free exterior. Incredible fan-vaulted ceiling inside.'},
+      {icon:'🌉',name:'Pulteney Bridge & River Avon',time:'17:30 – 18:30',note:'One of only four bridges in the world lined with shops. The weir below is iconic.'},
+      {icon:'🏛️',name:'Royal Crescent',time:'18:30 – 19:30',note:'Sweeping Georgian crescent of 30 grand townhouses. Free to walk and photograph.'},
+      {icon:'🚂',name:'Bath → Bristol & Dinner',time:'20:30',note:'Train back to Bristol Temple Meads. Dinner & check in to hotel.'},
+    ],
+    tip:'Arriving at 4pm means the Roman Baths are off — but Bath Abbey, Pulteney Bridge and the Royal Crescent are all free and gorgeous in the late afternoon light.'
+  },
+  '21':{type:'wedding',title:'Wedding Day — Bristol 💐',sub:'Insyirah\'s wedding at Bristol Jamia Mosque',
+    transport:'📍 All in Bristol',
+    acts:[
+      {icon:'💐',name:'Wedding — Bristol Jamia Mosque',time:'09:00',note:'Dress up, be on time, and enjoy every single moment!'},
+      {icon:'🍽️',name:'Lunch at Sundial Restaurant',time:'12:00',note:'Wedding lunch together as a family.'},
+      {icon:'🏨',name:'Back to Hotel & Solat Zuhur/Asar',time:'Afternoon',note:'Rest and freshen up.'},
+      {icon:'🏪',name:'St Nicholas Market',time:'15:30',note:'Bristol\'s oldest covered market — independent stalls, street food, vintage finds.'},
+      {icon:'⚓',name:'Bristol Harbourside',time:'16:30',note:'Walk the historic waterfront. Waterside cafes and museums.'},
+      {icon:'🌉',name:'Clifton Suspension Bridge',time:'18:00',note:'Free to walk across. Spans a 75m gorge. ~20 min taxi from city centre. Magical at golden hour — sunset is 9:30pm tonight!'},
+    ],
+    tip:'Today is the Summer Solstice — the longest day of the year! Sunset ~9:30pm. Clifton Bridge at golden hour will be extraordinary.'
+  },
+  '22':{type:'cotswolds',title:'Cotswolds — Castle Combe, Bourton & Bibury',sub:'Rental car · England\'s prettiest villages',
+    transport:'🚗 Rental car from Bristol. Route: Bristol→Castle Combe→Bourton-on-the-Water→Bibury→Bristol. Coach back to London 19:00.',
+    acts:[
+      {icon:'🧳',name:'Check-out & pick up rental car',time:'08:00',note:'Collect rental car in Bristol city centre.'},
+      {icon:'🚗',name:'Drive: Bristol → Castle Combe',time:'~09:00',note:'~1 hour. England\'s "prettiest village" — honey-stone cottages, no cars, medieval bridge.'},
+      {icon:'🏡',name:'Castle Combe',time:'10:00 – 11:00',note:'Walk the village lane, the old bridge, and the By Brook stream. Very peaceful and photogenic.'},
+      {icon:'🚗',name:'Drive: Castle Combe → Bourton-on-the-Water',time:'11:30',note:'~1 hour through rolling Cotswolds.'},
+      {icon:'🌊',name:'Bourton-on-the-Water — Lunch',time:'12:30 – 14:00',note:'"Venice of the Cotswolds" — shallow River Windrush flows through the village with low stone bridges. Lunch here.'},
+      {icon:'🚗',name:'Drive: Bourton → Bibury',time:'14:00',note:'~1 hour. Said to be England\'s most beautiful village.'},
+      {icon:'🏘️',name:'Bibury — Arlington Row',time:'15:00 – 16:00',note:'14th-century weavers\' cottages beside a nature reserve. One of the most photographed spots in England.'},
+      {icon:'🕌',name:'Solat Zuhur/Asar',time:'~16:00',note:'Quiet space on the road, or Bristol Jamia Mosque on the way back.'},
+      {icon:'🚗',name:'Drive back to Bristol & return car',time:'16:00',note:'~2 hours back. Return rental car.'},
+      {icon:'🚌',name:'Coach: Bristol → London Victoria',time:'19:00 depart',note:'National Express. ~3 hrs. Arrives Victoria ~22:00. Book this ticket with your outward journey!'},
+      {icon:'🏨',name:'Check in — Grand Plaza Hotel',time:'22:00',note:'Back at Bayswater. 3 more London days ahead!'},
+    ],
+    tip:'Book the rental car well in advance — June is peak season. Automatic car recommended. Try to reach Bibury by 3pm before day-tripper crowds build up.'
+  },
+  '23':{type:'london23',title:'London — Little Venice, Notting Hill & Primrose Hill',sub:'Canals · Markets · Sunset viewpoint',
+    transport:'🚇 Bakerloo Line to Warwick Avenue (Little Venice). Walk to Notting Hill Gate. Tube to Chalk Farm (Primrose Hill).',
+    acts:[
+      {icon:'🛶',name:'Little Venice',time:'10:00 – 11:00',note:'Peaceful canal junction in Maida Vale. Colourful narrow boats, weeping willows, waterside cafes. Bakerloo Line to Warwick Avenue. Very relaxing for Mama.'},
+      {icon:'🛍️',name:'Portobello Road & Notting Hill',time:'11:00 – 14:00',note:'15 min walk from Little Venice. Permanent shops and cafes are open Tuesdays — lovely neighbourhood to wander. Lunch in Notting Hill.'},
+      {icon:'🌸',name:'Notting Hill Streets',time:'12:30 – 14:00',note:'The famous pastel-painted houses — colourful and very photogenic any day of the week.'},
+      {icon:'🌄',name:'Primrose Hill Sunset',time:'19:30 – 21:00',note:'Best free viewpoint in London. Panoramic skyline — Shard, BT Tower, Canary Wharf. Sunset ~9:30pm in June. Bring a blanket. Tube to Chalk Farm.'},
+    ],
+    tip:'Walk through Regent\'s Park between Notting Hill and Primrose Hill — it\'s right between the two and the rose garden in late June is beautiful.',
+    warn:'Portobello Road\'s full antique market is Saturdays only. On Tuesdays you\'ll get the neighbourhood and some shops — still a lovely area, just not the full market buzz.'
+  },
+  '24':{type:'sisters',title:'Seven Sisters White Cliffs',sub:'Day trip to East Sussex',
+    transport:'🚂 Victoria → Seaford (Southern Rail via Lewes, ~1h 30m) · 🚌 Bus 12/12X → Birling Gap · Return same way',
+    acts:[
+      {icon:'🚂',name:'Train: Victoria → Seaford',time:'08:30',note:'~1h 30m, change at Lewes. Book in advance on Southern Rail.'},
+      {icon:'🚌',name:'Bus to Birling Gap',time:'10:15',note:'Bus 12 or 12X from Seaford. ~20 min to Birling Gap — National Trust café and steps to the beach.'},
+      {icon:'🌊',name:'Seven Sisters Cliff Walk',time:'10:45 – 14:00',note:'Walk the 7 dramatic white chalk cliff peaks above the English Channel. Breathtaking views. Path is grassy and uneven — wear good shoes.'},
+      {icon:'🏖️',name:'Birling Gap Beach & Lunch',time:'14:00 – 15:00',note:'Steps lead down to a pebble beach at the foot of the cliffs. Lunch at the National Trust café above.'},
+      {icon:'⬜',name:'Beachy Head (optional)',time:'15:30',note:'Walk east to Britain\'s highest chalk cliff at 162m. The striped lighthouse far below is iconic.'},
+      {icon:'🚂',name:'Return to London',time:'16:30 – 18:00',note:'Bus back to Seaford → train to London Victoria. ~1h 30m.'},
+    ],
+    tip:'Check the weather the evening before — spectacular on a clear day. Wear comfortable trainers. The cliffs are windier than expected — light jackets for everyone!'
+  },
+  '25':{type:'london25',title:'London — West End, Soho & Covent Garden',sub:'Oxford St · Soho · Chinatown · Covent Garden · Trafalgar Sq',
+    transport:'🚇 Tube to Oxford Circus or Tottenham Court Road. All stops are within 15 min walk — no Tube needed after arriving.',
+    acts:[
+      {icon:'🛍️',name:'Oxford Street',time:'10:00 – 12:00',note:'London\'s main shopping mile — Selfridges, John Lewis, M&S, Primark, H&M, Zara. Everything in one place.'},
+      {icon:'🎪',name:'Carnaby Street',time:'12:00 – 12:30',note:'Famous pedestrian street off Oxford Street. Independent boutiques, colourful — great photos.'},
+      {icon:'🎭',name:'Soho — Lunch',time:'12:30 – 14:00',note:'London\'s most vibrant neighbourhood. Bao Soho for Taiwanese, Dishoom Carnaby for Indian.'},
+      {icon:'🏮',name:'Chinatown',time:'14:00 – 15:00',note:'Gerrard Street — roast duck, bubble tea, noodle bars. Great mid-afternoon snack spot.'},
+      {icon:'🌿',name:"Neal's Yard & Seven Dials",time:'15:00 – 15:30',note:'Hidden colourful courtyard — painted walls, independent shops. Very photogenic, often missed by tourists.'},
+      {icon:'🎭',name:'Covent Garden',time:'15:30 – 17:30',note:'Street performers, Victorian market hall, boutique shops. Afternoon tea in the piazza — lovely for Mama.'},
+      {icon:'🏛️',name:'Trafalgar Square & National Gallery',time:'17:30 – 19:00',note:'Nelson\'s Column and fountains (free). National Gallery is completely free — world-class art collection.'},
+      {icon:'🌃',name:'Leicester Square — Dinner',time:'19:00 – 20:30',note:'Buzzing evening spot between Chinatown and Covent Garden. Great end to the trip!'},
+    ],
+    tip:'A perfect day for Mama to go at her own pace — everything is close together in the West End. Comfortable shoes are a must today!'
+  },
+  '26':{type:'departure',title:'Fly Home ✈',sub:'Uber to Heathrow T4 · Leave hotel 06:00',
+    transport:'🚗 Uber from Grand Plaza Hotel (Bayswater) → Heathrow Terminal 4',
+    acts:[
+      {icon:'⏰',name:'Check out — Grand Plaza Hotel',time:'06:00',note:'Pack everything the night before. Passports, tickets, souvenirs, all chargers!'},
+      {icon:'🚗',name:'Uber to Heathrow Terminal 4',time:'06:30',note:'~45 min from Bayswater. Book the Uber the night before using scheduled ride.'},
+      {icon:'✅',name:'Check in, bags & security',time:'07:30',note:'Arrive 3 hours before departure. Breakfast airside — treat yourselves!'},
+      {icon:'✈️',name:'Fly home to KL 🇲🇾',time:'Morning',note:'Safe travels, Mama, Filzah & Daania! What a trip. 🥹'},
+    ],
+    tip:'Schedule the Uber the night before in the app. Check which Heathrow terminal your flight uses in advance.'
+  },
+};
+
+// ═══════════════════════════════════════════
+//  BUILD DAY LIST
+// ═══════════════════════════════════════════
+const WD_SHORT=['Tue','Wed','Thu','Fri','Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+const WD_FULL=['Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+
+const list=document.getElementById('dayList');
+for(let d=16;d<=26;d++){
+  const key=String(d);
+  const day=DAYS[key];
+  const c=C[day.type];
+  const idx=d-16;
+  const row=document.createElement('div');
+  row.className='day-row';
+  row.innerHTML=`
+    <div class="day-date">
+      <span class="day-num">${d}</span>
+      <span class="day-wd">${WD_SHORT[idx]}</span>
+      <span class="day-mon">Jun</span>
+    </div>
+    <div class="day-strip" style="background:${c.bg}"></div>
+    <div class="day-card">
+      <span class="day-badge" style="background:${c.lt};color:${c.bg}">${c.lbl}</span>
+      <div class="day-card-title">${day.title}</div>
+      <div class="day-card-sub">${day.sub||''}</div>
+    </div>
+    <div class="day-arrow">›</div>`;
+  row.addEventListener('click',()=>openSheet(key));
+  list.appendChild(row);
+}
+
+// ═══════════════════════════════════════════
+//  BOTTOM SHEET
+// ═══════════════════════════════════════════
+function openSheet(key){
+  const day=DAYS[key],c=C[day.type];
+  const idx=parseInt(key)-16;
+  document.getElementById('sDate').textContent=`${key} June 2026 · ${WD_FULL[idx]}`;
+  document.getElementById('sTitle').textContent=day.title;
+  const badge=document.getElementById('sBadge');
+  badge.textContent=c.lbl;badge.style.background=c.lt;badge.style.color=c.bg;
+  let html='';
+  if(day.transport) html+=`<div class="transport-box"><div class="tb-lbl">Getting Around</div>${day.transport}</div>`;
+  html+='<div class="act-list">';
+  day.acts.forEach(a=>{
+    html+=`<div class="act-item">
+      <div class="act-ico">${a.icon}</div>
+      <div class="act-info">
+        <div class="act-name">${a.name}</div>
+        ${a.time?`<div class="act-time">⏱ ${a.time}</div>`:''}
+        ${a.note?`<div class="act-note">${a.note}</div>`:''}
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  if(day.warn) html+=`<div class="warn-box"><b>⚠️ Market Note</b>${day.warn}</div>`;
+  if(day.tip)  html+=`<div class="tip-box"><b>💡 Good to Know</b>${day.tip}</div>`;
+  document.getElementById('sBody').innerHTML=html;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('sheet').scrollTop=0;
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function handleBg(e){if(e.target===document.getElementById('overlay'))closeSheet();}
+
+// Swipe down to close
+let sheetStartY=0;
+document.getElementById('sheet').addEventListener('touchstart',e=>{sheetStartY=e.touches[0].clientY;},{passive:true});
+document.getElementById('sheet').addEventListener('touchend',e=>{
+  if(e.changedTouches[0].clientY-sheetStartY>80&&document.getElementById('sheet').scrollTop===0)closeSheet();
+},{passive:true});
+</script>
+</body>
+</html>
